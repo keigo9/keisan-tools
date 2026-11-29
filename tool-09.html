@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>面積換算（坪・平米・畳）｜フリーランス計算ツール集</title>
+<meta name="description" content="坪・平方メートル（平米）・畳を相互に換算します。1坪＝3.305785㎡、1畳＝1.62㎡で計算。不動産や部屋探しの確認に。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>面積換算（坪・平米・畳）</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>坪・平米・畳の換算</h2>
+  <div class="row">
+    <div class="field">
+      <label for="ar-value">面積</label>
+      <input type="number" id="ar-value" value="10" min="0" step="any" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="ar-unit">入力の単位</label>
+      <select id="ar-unit">
+        <option value="tsubo" selected>坪</option>
+        <option value="sqm">平米（㎡）</option>
+        <option value="jo">畳</option>
+      </select>
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>坪</dt><dd id="ar-tsubo">10坪</dd>
+      <dt>平米（㎡）</dt><dd class="big" id="ar-sqm">33.06㎡</dd>
+      <dt>畳</dt><dd id="ar-jo">20.41畳</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：面積と単位を入れるだけです。換算の基準は1坪＝3.305785㎡、1畳＝1.62㎡（不動産表示で標準的に使われる中京間相当）を使っています。土地や建物の広さは坪、部屋の広さは畳、登記や契約書は㎡と、場面ごとに単位が違うため換算の機会が多い単位です。目安として、1坪は畳約2畳分、6畳の部屋は約9.72㎡（約2.94坪）です。畳の実寸は地域によって異なる（京間・江戸間など）ため、畳数から部屋の実寸を厳密に求める場合は物件ごとの表記をご確認ください。</p>
+  <p class="note">※小数第2位まで表示しています。契約書等の正式な面積は各書類の記載が優先します。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var TSUBO = 3.305785, JO = 1.62;
+  var value = document.getElementById("ar-value"),
+      unit  = document.getElementById("ar-unit"),
+      tEl   = document.getElementById("ar-tsubo"),
+      sEl   = document.getElementById("ar-sqm"),
+      jEl   = document.getElementById("ar-jo");
+  function fmt(x, suffix){
+    var r = Math.round(x * 100) / 100;
+    return r.toLocaleString("ja-JP", {maximumFractionDigits: 2}) + suffix;
+  }
+  function calc(){
+    var v = Math.max(0, parseFloat(value.value) || 0);
+    var sqm;
+    if (unit.value === "tsubo") sqm = v * TSUBO;
+    else if (unit.value === "jo") sqm = v * JO;
+    else sqm = v;
+    tEl.textContent = fmt(sqm / TSUBO, "坪");
+    sEl.textContent = fmt(sqm, "㎡");
+    jEl.textContent = fmt(sqm / JO, "畳");
+  }
+  [value, unit].forEach(function(el){
+    el.addEventListener("input", calc); el.addEventListener("change", calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

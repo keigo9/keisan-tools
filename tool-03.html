@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>文字数カウンタ（原稿用紙換算・読了時間）｜フリーランス計算ツール集</title>
+<meta name="description" content="文章の文字数（空白・改行込み／除く）、行数、原稿用紙400字詰め換算、読了時間の目安をリアルタイムで数えます。登録不要・無料、入力内容はブラウザの外に送信されません。">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2430; --muted:#5b6572;
+    --accent:#2563eb; --accent-ink:#ffffff; --line:#dde2ea; --result:#eef4ff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
+  }
+  .field textarea{min-height:150px;resize:vertical;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){
+    header h1{font-size:1.2rem;}
+    section.tool{padding:18px 14px;}
+    .result dl{grid-template-columns:1fr;}
+    .result dd{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>文字数カウンタ</h1>
+</header>
+<main>
+<section class="tool" id="counter">
+  <h2>文字数カウンタ（原稿用紙換算・読了時間）</h2>
+  <div class="field">
+    <label for="ct-text">文章を入力または貼り付け</label>
+    <textarea id="ct-text" placeholder="ここに文章を入力すると、リアルタイムで数えます。"></textarea>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>文字数（空白・改行を含む）</dt><dd id="ct-all">0文字</dd>
+      <dt>文字数（空白・改行を除く）</dt><dd class="big" id="ct-body">0文字</dd>
+      <dt>行数</dt><dd id="ct-lines">0行</dd>
+      <dt>原稿用紙換算（400字詰め）</dt><dd id="ct-genko">0枚</dd>
+      <dt>読了時間の目安</dt><dd id="ct-read">0分</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：文章を入力するか貼り付けるだけで、文字数をその場で数えます。納品規定でよく使われる「空白・改行を除く文字数」を大きく表示し、原稿用紙（400字詰め）では何枚になるか、読むのに何分かかるかの目安も同時に出します。読了時間は、日本語の平均的な読書速度とされる毎分500字を基準に計算しています。ブログ記事やnoteの冒頭に「読了時間◯分」と書くときの目安や、原稿料が原稿用紙単価で決まる仕事の換算に便利です。入力した文章はこのページの中だけで処理され、外部に送信されることはありません。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var ctText  = document.getElementById("ct-text"),
+      ctAll   = document.getElementById("ct-all"),
+      ctBody  = document.getElementById("ct-body"),
+      ctLines = document.getElementById("ct-lines"),
+      ctGenko = document.getElementById("ct-genko"),
+      ctRead  = document.getElementById("ct-read");
+  function calcCounter(){
+    var text = ctText.value;
+    var all = Array.from(text).length;
+    var bodyText = text.replace(/[\s　]/g, "");
+    var body = Array.from(bodyText).length;
+    var lines = text === "" ? 0 : text.split(/\r\n|\r|\n/).length;
+    var genko = body === 0 ? 0 : Math.ceil(body / 400);
+    var minutes = body / 500;
+    ctAll.textContent   = all.toLocaleString("ja-JP") + "文字";
+    ctBody.textContent  = body.toLocaleString("ja-JP") + "文字";
+    ctLines.textContent = lines.toLocaleString("ja-JP") + "行";
+    ctGenko.textContent = genko.toLocaleString("ja-JP") + "枚";
+    ctRead.textContent  = body === 0 ? "0分" :
+      (minutes < 1 ? "約1分未満" : "約" + Math.round(minutes) + "分");
+  }
+  ctText.addEventListener("input", calcCounter);
+  calcCounter();
+})();
+</script>
+</body>
+</html>

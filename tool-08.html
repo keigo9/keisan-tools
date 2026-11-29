@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原価・利益率（粗利）計算｜フリーランス計算ツール集</title>
+<meta name="description" content="原価と目標粗利率から売価を逆算し、売価と原価から粗利率・値入率（マークアップ率）を計算します。価格設定の確認に。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>原価・利益率（粗利）計算</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>原価と目標粗利率から売価を決める</h2>
+  <div class="row">
+    <div class="field">
+      <label for="gm-cost">原価（円）</label>
+      <input type="number" id="gm-cost" value="800" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="gm-margin">目標粗利率（%）</label>
+      <input type="number" id="gm-margin" value="20" min="0" max="99.9" step="0.5" inputmode="decimal">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>必要な売価</dt><dd class="big" id="gm-price">1,000円</dd>
+      <dt>粗利額（売価 − 原価）</dt><dd id="gm-profit">200円</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="tool">
+  <h2>売価と原価から利益率を調べる</h2>
+  <div class="row">
+    <div class="field">
+      <label for="gm2-price">売価（円）</label>
+      <input type="number" id="gm2-price" value="1000" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="gm2-cost">原価（円）</label>
+      <input type="number" id="gm2-cost" value="800" min="0" step="1" inputmode="numeric">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>粗利率（粗利 ÷ 売価）</dt><dd class="big" id="gm2-margin">20%</dd>
+      <dt>値入率（粗利 ÷ 原価）</dt><dd id="gm2-markup">25%</dd>
+      <dt>粗利額</dt><dd id="gm2-profit">200円</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：売価を決めたいときは上の欄、既存の価格の利益率を確かめたいときは下の欄を使います。混同しやすいのが粗利率と値入率です。粗利率は「売価に対する利益の割合」、値入率は「原価に対する利益の割合」で、同じ取引でも数字が変わります。たとえば原価800円・売価1,000円なら粗利は200円で、粗利率は20%、値入率は25%です。売価の逆算は「原価 ÷（1 − 粗利率）」で行います。「原価に20%乗せる」と粗利率20%は結果が違うので、商談や見積もりではどちらの率で話しているかを確認するのが安全です。</p>
+  <p class="note">※売価は1円単位に四捨五入して表示します。実際の価格設定では端数調整や税の扱いをご確認ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  function pct(x){ return (Math.round(x * 10) / 10).toLocaleString("ja-JP", {maximumFractionDigits: 1}) + "%"; }
+  function num(id){ return Math.max(0, parseFloat(document.getElementById(id).value) || 0); }
+
+  var priceEl = document.getElementById("gm-price"),
+      profitEl = document.getElementById("gm-profit");
+  function calc1(){
+    var cost = num("gm-cost"), margin = Math.min(99.9, num("gm-margin"));
+    if (margin >= 100){ priceEl.textContent = "—"; profitEl.textContent = "—"; return; }
+    var price = Math.round(cost / (1 - margin / 100));
+    priceEl.textContent = yen(price);
+    profitEl.textContent = yen(price - cost);
+  }
+  ["gm-cost","gm-margin"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc1); });
+  calc1();
+
+  var mEl = document.getElementById("gm2-margin"),
+      muEl = document.getElementById("gm2-markup"),
+      pfEl = document.getElementById("gm2-profit");
+  function calc2(){
+    var price = num("gm2-price"), cost = num("gm2-cost");
+    var profit = price - cost;
+    pfEl.textContent = yen(profit);
+    mEl.textContent = price > 0 ? pct(profit / price * 100) : "—";
+    muEl.textContent = cost > 0 ? pct(profit / cost * 100) : "—";
+  }
+  ["gm2-price","gm2-cost"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc2); });
+  calc2();
+})();
+</script>
+</body>
+</html>

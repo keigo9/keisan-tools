@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>源泉徴収・手取り計算｜フリーランス計算ツール集</title>
+<meta name="description" content="フリーランスの報酬にかかる源泉徴収（10.21%）と手取り額を計算します。税別・税込み・消費税なしに対応。登録不要・無料、入力内容はブラウザの外に送信されません。">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2430; --muted:#5b6572;
+    --accent:#2563eb; --accent-ink:#ffffff; --line:#dde2ea; --result:#eef4ff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
+  }
+  .field textarea{min-height:150px;resize:vertical;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){
+    header h1{font-size:1.2rem;}
+    section.tool{padding:18px 14px;}
+    .result dl{grid-template-columns:1fr;}
+    .result dd{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>源泉徴収・手取り計算</h1>
+</header>
+<main>
+<section class="tool" id="withholding">
+  <h2>源泉徴収・手取り計算</h2>
+  <div class="row">
+    <div class="field">
+      <label for="wh-amount">報酬額（円）</label>
+      <input type="number" id="wh-amount" value="100000" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="wh-tax-mode">消費税の扱い</label>
+      <select id="wh-tax-mode">
+        <option value="separate" selected>税別（報酬額は税抜き、消費税10%を加算）</option>
+        <option value="included">税込み（報酬額に消費税を含み、内訳の記載なし）</option>
+        <option value="none">消費税なし（免税・対象外など）</option>
+      </select>
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>消費税額（10%）</dt><dd id="wh-vat">10,000円</dd>
+      <dt>源泉徴収税額（10.21%）</dt><dd id="wh-tax">10,210円</dd>
+      <dt>差引支払額（手取り）</dt><dd class="big" id="wh-net">99,790円</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：請求したい報酬額を入力し、消費税の扱いを選ぶだけです。請求書に消費税額を区分して記載する場合は「税別」を選んでください。この場合、源泉徴収は税抜きの報酬額に対して計算され、消費税はそのまま受け取れます。消費税の内訳を記載しない場合は「税込み」となり、税込み総額が源泉徴収の対象になります。源泉徴収税率は、個人への報酬・料金に対する原則の10.21%（所得税10%＋復興特別所得税0.21%）を使い、1円未満は切り捨てています。源泉徴収された分は確定申告で精算される「前払い」であり、最終的な税額は年間の所得で決まります。</p>
+  <p class="note">※本ツールは100万円以下の報酬を前提とした簡易計算です。100万円を超える部分は税率が20.42%になるなど、報酬の種類によって扱いが異なる場合があります。正確な申告は税務署・税理士にご確認ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  var whAmount = document.getElementById("wh-amount"),
+      whMode   = document.getElementById("wh-tax-mode"),
+      whVat    = document.getElementById("wh-vat"),
+      whTax    = document.getElementById("wh-tax"),
+      whNet    = document.getElementById("wh-net");
+  function calcWithholding(){
+    var amount = Math.max(0, parseFloat(whAmount.value) || 0);
+    var vat = 0, base = amount;
+    if (whMode.value === "separate"){
+      vat = Math.floor(amount * 0.10);
+      base = amount;
+    } else if (whMode.value === "included"){
+      vat = Math.floor(amount * 10 / 110);
+      base = amount;
+    } else {
+      vat = 0; base = amount;
+    }
+    var tax = Math.floor(base * 0.1021);
+    var total = (whMode.value === "separate") ? amount + vat : amount;
+    whVat.textContent = yen(vat);
+    whTax.textContent = yen(tax);
+    whNet.textContent = yen(total - tax);
+  }
+  whAmount.addEventListener("input", calcWithholding);
+  whMode.addEventListener("change", calcWithholding);
+  calcWithholding();
+})();
+</script>
+</body>
+</html>

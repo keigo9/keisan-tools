@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>見積書ジェネレータ（無料・印刷対応）｜フリーランス計算ツール集</title>
+<meta name="description" content="品目・数量・単価を入力するだけで、消費税（税率ごと）を自動計算した見積書を作成できます。有効期限・備考欄つき、印刷・PDF保存対応。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  section.tool h3{font-size:1.02rem;margin:20px 0 4px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select,.field textarea{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .field textarea{min-height:64px;resize:vertical;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .item-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;}
+  .item-row .f-name{flex:2 1 180px;}
+  .item-row .f-num{flex:1 1 90px;}
+  .item-row .f-rate{flex:1 1 110px;}
+  .item-row label{display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;}
+  .item-row input,.item-row select{width:100%;padding:8px 10px;font-size:.98rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:1rem;cursor:pointer;}
+  .btn.sub{background:#fff;color:var(--accent);border:1px solid var(--accent);}
+  .btn.small{padding:6px 12px;font-size:.88rem;}
+  .doc{background:#fff;border:1px solid var(--line);border-radius:4px;padding:28px;margin-top:16px;}
+  .doc h3{font-size:1.5rem;text-align:center;margin:0 0 18px;letter-spacing:.4em;}
+  .doc .meta{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;}
+  .doc .meta p{margin:2px 0;font-size:.92rem;}
+  .doc .to-name{font-size:1.15rem;font-weight:700;border-bottom:1px solid var(--ink);padding-bottom:2px;}
+  .doc table{width:100%;border-collapse:collapse;margin:16px 0;font-size:.92rem;}
+  .doc th,.doc td{border:1px solid #b9c0cc;padding:6px 8px;}
+  .doc th{background:#eef1f6;text-align:center;}
+  .doc td.num{text-align:right;font-variant-numeric:tabular-nums;}
+  .doc .summary{margin-left:auto;width:min(340px,100%);}
+  .doc .summary td:first-child{background:#eef1f6;width:55%;}
+  .doc .summary .grand td{font-weight:700;font-size:1.05rem;background:var(--result);}
+  .doc .doc-note{font-size:.85rem;color:var(--muted);white-space:pre-wrap;}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.doc{padding:16px;}}
+  @media print{
+    body{background:#fff;}
+    header,footer,.no-print{display:none!important;}
+    main{padding:0;max-width:none;}
+    section.tool{border:none;padding:0;margin:0;}
+    .doc{border:none;padding:0;margin:0;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>見積書ジェネレータ</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>見積書ジェネレータ（無料・印刷対応）</h2>
+
+  <div class="no-print">
+    <h3>発行者・宛先</h3>
+    <div class="row">
+      <div class="field">
+        <label for="est-to">宛名</label>
+        <input type="text" id="est-to" placeholder="株式会社〇〇" value="">
+      </div>
+      <div class="field">
+        <label for="est-from">発行者名（自社名・氏名）</label>
+        <input type="text" id="est-from" placeholder="あなたの屋号・氏名" value="">
+      </div>
+    </div>
+    <div class="field">
+      <label for="est-from-info">発行者情報（住所・電話など）</label>
+      <input type="text" id="est-from-info" placeholder="〒000-0000 東京都… / TEL 090-…" value="">
+    </div>
+    <div class="row">
+      <div class="field">
+        <label for="est-no">見積書番号</label>
+        <input type="text" id="est-no" value="EST-001">
+      </div>
+      <div class="field">
+        <label for="est-date">発行日</label>
+        <input type="date" id="est-date">
+      </div>
+      <div class="field">
+        <label for="est-valid">有効期限</label>
+        <input type="date" id="est-valid">
+      </div>
+    </div>
+    <div class="field">
+      <label for="est-title">件名</label>
+      <input type="text" id="est-title" placeholder="Webサイト制作の件" value="">
+    </div>
+
+    <h3>明細</h3>
+    <div id="est-rows"></div>
+    <button type="button" class="btn sub small" id="est-add">＋ 行を追加</button>
+
+    <div class="field">
+      <label for="est-memo">備考</label>
+      <textarea id="est-memo">・本見積の有効期限は上記のとおりです。
+・仕様変更の場合は別途お見積もりいたします。</textarea>
+    </div>
+    <button type="button" class="btn" onclick="window.print()">印刷する（PDF保存もこちら）</button>
+  </div>
+
+  <div class="doc" id="est-doc" aria-live="polite"></div>
+
+  <p class="desc">使い方：宛名と明細を入力すると、下のプレビューに見積書が自動で組み上がります。消費税は税率（10%／8%）ごとの合計額に対して1回だけ計算し、端数は切り捨てるため、後で請求書に転記しても金額がずれにくい設計です。見積書番号・発行日・有効期限・件名・備考もそのまま反映されます。内容を確認したら印刷ボタンから印刷、またはPDFで保存して送付してください。ExcelやWordのテンプレートを探して整形する手間なく、その場で体裁の整った見積書が作れます。入力内容は外部に送信されません。</p>
+  <p class="note">※本ツールは書式作成の補助です。見積条件や契約内容の最終確認は取引先とご相談ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var esc = function(s){ return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[c]; }); };
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP"); };
+  var rowsEl = document.getElementById("est-rows");
+  var docEl = document.getElementById("est-doc");
+  var ids = ["est-to","est-from","est-from-info","est-no","est-date","est-valid","est-title","est-memo"];
+
+  function fmtDate(v){
+    if (!v) return "―";
+    var p = v.split("-");
+    return p[0] + "年" + Number(p[1]) + "月" + Number(p[2]) + "日";
+  }
+  function addRow(name, qty, unit, price, rate){
+    var wrap = document.createElement("div");
+    wrap.className = "item-row";
+    wrap.innerHTML =
+      '<div class="f-name"><label>品目</label><input type="text" class="r-name" value="' + esc(name || "") + '" placeholder="品目名"></div>' +
+      '<div class="f-num"><label>数量</label><input type="number" class="r-qty" value="' + (qty == null ? 1 : qty) + '" min="0" step="any"></div>' +
+      '<div class="f-num"><label>単位</label><input type="text" class="r-unit" value="' + esc(unit || "") + '" placeholder="式"></div>' +
+      '<div class="f-num"><label>単価（円）</label><input type="number" class="r-price" value="' + (price == null ? "" : price) + '" min="0" step="any" placeholder="0"></div>' +
+      '<div class="f-rate"><label>税率</label><select class="r-rate"><option value="0.10"' + (rate === 0.08 ? "" : " selected") + '>10%</option><option value="0.08"' + (rate === 0.08 ? " selected" : "") + '>8%（軽減）</option></select></div>' +
+      '<div><button type="button" class="btn sub small r-del">削除</button></div>';
+    wrap.querySelector(".r-del").addEventListener("click", function(){ wrap.remove(); render(); });
+    wrap.querySelectorAll("input,select").forEach(function(el){ el.addEventListener("input", render); el.addEventListener("change", render); });
+    rowsEl.appendChild(wrap);
+  }
+  function get(id){ return document.getElementById(id).value; }
+  function render(){
+    var groups = { "0.10": 0, "0.08": 0 };
+    var lines = "";
+    rowsEl.querySelectorAll(".item-row").forEach(function(r){
+      var name = r.querySelector(".r-name").value;
+      var qty = parseFloat(r.querySelector(".r-qty").value) || 0;
+      var unit = r.querySelector(".r-unit").value;
+      var price = parseFloat(r.querySelector(".r-price").value) || 0;
+      var rate = r.querySelector(".r-rate").value;
+      var amt = Math.round(qty * price);
+      groups[rate] += amt;
+      lines += "<tr><td>" + esc(name || "―") + "</td><td class='num'>" + (qty ? qty.toLocaleString("ja-JP") : "―") + "</td><td>" + esc(unit) + "</td><td class='num'>" + yen(price) + "</td><td class='num'>" + Math.round(parseFloat(rate) * 100) + "%</td><td class='num'>" + yen(amt) + "</td></tr>";
+    });
+    var subTotal = groups["0.10"] + groups["0.08"];
+    var tax10 = Math.floor(groups["0.10"] * 0.10);
+    var tax8 = Math.floor(groups["0.08"] * 0.08);
+    var grand = subTotal + tax10 + tax8;
+    var sum = "<table class='summary'>"
+      + "<tr><td>小計（10%対象）</td><td class='num'>" + yen(groups["0.10"]) + "円</td></tr>"
+      + "<tr><td>消費税（10%）</td><td class='num'>" + yen(tax10) + "円</td></tr>"
+      + "<tr><td>小計（8%対象）</td><td class='num'>" + yen(groups["0.08"]) + "円</td></tr>"
+      + "<tr><td>消費税（8%）</td><td class='num'>" + yen(tax8) + "円</td></tr>"
+      + "<tr class='grand'><td>お見積金額（税込）</td><td class='num'>" + yen(grand) + "円</td></tr></table>";
+    docEl.innerHTML =
+      "<h3>見積書</h3>"
+      + "<div class='meta'><div><p class='to-name'>" + esc(get("est-to") || "（宛名）") + " 御中</p>"
+      + (get("est-title") ? "<p>件名：" + esc(get("est-title")) + "</p>" : "")
+      + "<p>下記のとおりお見積もり申し上げます。</p></div>"
+      + "<div><p>見積書番号：" + esc(get("est-no") || "―") + "</p><p>発行日：" + fmtDate(get("est-date")) + "</p><p>有効期限：" + fmtDate(get("est-valid")) + "</p>"
+      + "<p>" + esc(get("est-from") || "（発行者）") + "</p><p>" + esc(get("est-from-info") || "") + "</p>"
+      + "</div></div>"
+      + "<table><thead><tr><th>品目</th><th>数量</th><th>単位</th><th>単価（円）</th><th>税率</th><th>金額（円）</th></tr></thead><tbody>" + lines + "</tbody></table>"
+      + sum
+      + "<p class='doc-note'>" + esc(get("est-memo") || "") + "</p>";
+  }
+  document.getElementById("est-add").addEventListener("click", function(){ addRow("", 1, "", "", 0.10); render(); });
+  ids.forEach(function(id){ var el = document.getElementById(id); el.addEventListener("input", render); el.addEventListener("change", render); });
+  var iso = function(d){ return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+  var today = new Date();
+  document.getElementById("est-date").value = iso(today);
+  document.getElementById("est-valid").value = iso(new Date(today.getTime() + 30 * 86400000));
+  addRow("制作費", 1, "式", 100000, 0.10);
+  addRow("", 1, "", "", 0.10);
+  render();
+})();
+</script>
+</body>
+</html>

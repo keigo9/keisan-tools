@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消費税のインボイス端数チェック｜フリーランス計算ツール集</title>
+<meta name="description" content="インボイス制度の「税率ごとに1回だけ端数処理」ルールで消費税額を計算し、明細ごとに端数処理した場合との差額をチェックできます。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .item-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;border:1px solid var(--line);border-radius:8px;padding:10px;margin:10px 0;}
+  .item-row .f-amt{flex:2 1 180px;}
+  .item-row .f-rate{flex:1 1 140px;}
+  .item-row label{display:block;font-weight:600;font-size:.82rem;margin-bottom:4px;}
+  .item-row input,.item-row select{width:100%;padding:8px 10px;font-size:.98rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:1rem;cursor:pointer;}
+  .btn.sub{background:#fff;color:var(--accent);border:1px solid var(--accent);}
+  .btn.small{padding:6px 12px;font-size:.88rem;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .result dd.warn{color:#b91c1c;}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>消費税のインボイス端数チェック</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>消費税のインボイス端数チェック</h2>
+  <div class="field">
+    <label for="ic-round">端数処理の方法</label>
+    <select id="ic-round">
+      <option value="floor" selected>切り捨て</option>
+      <option value="ceil">切り上げ</option>
+      <option value="round">四捨五入</option>
+    </select>
+  </div>
+  <div id="ic-rows"></div>
+  <button type="button" class="btn sub small" id="ic-add">＋ 行を追加</button>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>税抜き合計（10%対象）</dt><dd id="ic-sub10">―</dd>
+      <dt>消費税（10%・合計に1回処理）</dt><dd id="ic-tax10">―</dd>
+      <dt>税抜き合計（8%対象）</dt><dd id="ic-sub8">―</dd>
+      <dt>消費税（8%・合計に1回処理）</dt><dd id="ic-tax8">―</dd>
+      <dt>消費税の合計（正しい方法）</dt><dd class="big" id="ic-tax-ok">―</dd>
+      <dt>明細ごとに処理した場合の消費税</dt><dd id="ic-tax-ng">―</dd>
+      <dt>差額</dt><dd id="ic-diff">―</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：請求書の明細を「税抜き金額」と「税率」で入力すると、インボイス制度で求められる正しい消費税額を計算します。適格請求書では、消費税の端数処理は明細ごとではなく「1枚の請求書につき、税率ごとの合計額に対して1回だけ」行うのがルールです。明細ごとに切り捨てると、合計に1回処理した場合と数円ずれることがあり、その差額もこのツールで確認できます。初期表示の例（1,999円×3行）では、明細ごと処理だと597円、正しい方法だと599円となり、2円の差が出ることが分かります。受け取った請求書の検算にも使えます。</p>
+  <p class="note">※端数処理の方法（切り捨て等）自体は事業者の任意です。本ツールは「税率ごとに1回」という回数のルールを前提に計算しています。個別の判断は税務署・税理士にご確認ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  var rowsEl = document.getElementById("ic-rows");
+  var roundEl = document.getElementById("ic-round");
+  function applyRound(x){
+    if (roundEl.value === "ceil") return Math.ceil(x);
+    if (roundEl.value === "round") return Math.round(x);
+    return Math.floor(x);
+  }
+  function addRow(amount, rate){
+    var wrap = document.createElement("div");
+    wrap.className = "item-row";
+    wrap.innerHTML =
+      '<div class="f-amt"><label>税抜き金額（円）</label><input type="number" class="r-amt" value="' + (amount == null ? "" : amount) + '" min="0" step="1" placeholder="0"></div>' +
+      '<div class="f-rate"><label>税率</label><select class="r-rate"><option value="0.10"' + (rate === 0.08 ? "" : " selected") + '>10%</option><option value="0.08"' + (rate === 0.08 ? " selected" : "") + '>8%（軽減）</option></select></div>' +
+      '<div><button type="button" class="btn sub small r-del">削除</button></div>';
+    wrap.querySelector(".r-del").addEventListener("click", function(){ wrap.remove(); calc(); });
+    wrap.querySelectorAll("input,select").forEach(function(el){ el.addEventListener("input", calc); el.addEventListener("change", calc); });
+    rowsEl.appendChild(wrap);
+  }
+  function calc(){
+    var sub = { "0.10": 0, "0.08": 0 };
+    var perLine = 0;
+    rowsEl.querySelectorAll(".item-row").forEach(function(r){
+      var amt = parseFloat(r.querySelector(".r-amt").value) || 0;
+      var rate = r.querySelector(".r-rate").value;
+      sub[rate] += amt;
+      perLine += applyRound(amt * parseFloat(rate));
+    });
+    var tax10 = applyRound(sub["0.10"] * 0.10);
+    var tax8 = applyRound(sub["0.08"] * 0.08);
+    var ok = tax10 + tax8;
+    var diff = ok - perLine;
+    document.getElementById("ic-sub10").textContent = yen(sub["0.10"]);
+    document.getElementById("ic-tax10").textContent = yen(tax10);
+    document.getElementById("ic-sub8").textContent = yen(sub["0.08"]);
+    document.getElementById("ic-tax8").textContent = yen(tax8);
+    document.getElementById("ic-tax-ok").textContent = yen(ok);
+    document.getElementById("ic-tax-ng").textContent = yen(perLine);
+    var diffEl = document.getElementById("ic-diff");
+    diffEl.textContent = (diff > 0 ? "+" : "") + yen(diff).replace("円", "") + "円" + (diff === 0 ? "（ずれなし）" : "（明細ごと処理との差）");
+    diffEl.className = diff === 0 ? "" : "warn";
+  }
+  document.getElementById("ic-add").addEventListener("click", function(){ addRow("", 0.10); calc(); });
+  roundEl.addEventListener("change", calc);
+  addRow(1999, 0.10); addRow(1999, 0.10); addRow(1999, 0.10);
+  calc();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>日付・日数計算（営業日対応）｜フリーランス計算ツール集</title>
+<meta name="description" content="2つの日付の間の日数と営業日数、起算日から◯日後（営業日加算も可）の日付を計算します。納期・契約期間の確認に。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>日付・日数計算</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>期間の日数・営業日数</h2>
+  <div class="row">
+    <div class="field">
+      <label for="dt-start">開始日</label>
+      <input type="date" id="dt-start" value="2026-01-01">
+    </div>
+    <div class="field">
+      <label for="dt-end">終了日</label>
+      <input type="date" id="dt-end" value="2026-01-31">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>日数（終了日 − 開始日）</dt><dd class="big" id="dt-diff">30日</dd>
+      <dt>日数（開始日・終了日を含む）</dt><dd id="dt-incl">31日</dd>
+      <dt>営業日数（土日を除く・両日含む）</dt><dd id="dt-biz">22日</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：開始日と終了日を選ぶだけです。「日数（終了日 − 開始日）」は経過日数で、契約書の「◯日以内」の起算によく使われます。「含む」日数は開始日を1日目と数えた期間の長さで、宿泊数やレンタル期間の感覚に近い数え方です。営業日数は土日を除いて数えています（祝日は除いていません）。納期までの実働可能日数の目安として使う場合は、祝日と自社の休業日を差し引いて考えてください。</p>
+</section>
+
+<section class="tool">
+  <h2>◯日後の日付</h2>
+  <div class="row">
+    <div class="field">
+      <label for="da-base">起算日</label>
+      <input type="date" id="da-base" value="2026-01-01">
+    </div>
+    <div class="field">
+      <label for="da-days">加える日数</label>
+      <input type="number" id="da-days" value="30" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="da-mode">数え方</label>
+      <select id="da-mode">
+        <option value="cal" selected>暦日で数える</option>
+        <option value="biz">営業日で数える（土日を除く）</option>
+      </select>
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>計算結果の日付</dt><dd class="big" id="da-result">2026年1月31日（土）</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：起算日と日数を入れると、その日数後の日付を表示します。「請求日から30日後の支払期限」「契約日から90日後の更新日」のような確認に使えます。営業日モードでは、起算日の翌営業日から1日ずつ数えます（マイナスの日数を入れると過去方向にも計算できます）。祝日は考慮していないため、期限が祝日に当たる場合は各契約・規約の定めをご確認ください。</p>
+  <p class="note">※営業日は土日のみを除いた概算です。祝日・年末年始などの休業日は含めて計算していません。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。契約上の期限は各契約書の定めをご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var DAY = 86400000;
+  var WDAY = ["日","月","火","水","木","金","土"];
+  function parseDate(v){
+    if (!v) return null;
+    var p = v.split("-");
+    return new Date(parseInt(p[0],10), parseInt(p[1],10) - 1, parseInt(p[2],10));
+  }
+  function fmtDate(d){
+    return d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日（" + WDAY[d.getDay()] + "）";
+  }
+  function isBiz(d){ var w = d.getDay(); return w !== 0 && w !== 6; }
+
+  var startEl = document.getElementById("dt-start"),
+      endEl   = document.getElementById("dt-end"),
+      diffEl  = document.getElementById("dt-diff"),
+      inclEl  = document.getElementById("dt-incl"),
+      bizEl   = document.getElementById("dt-biz");
+  function calcPeriod(){
+    var s = parseDate(startEl.value), e = parseDate(endEl.value);
+    if (!s || !e){ diffEl.textContent = inclEl.textContent = bizEl.textContent = "—"; return; }
+    var diff = Math.round((e - s) / DAY);
+    diffEl.textContent = diff.toLocaleString("ja-JP") + "日";
+    inclEl.textContent = (diff + 1).toLocaleString("ja-JP") + "日";
+    var lo = s <= e ? s : e, hi = s <= e ? e : s, count = 0;
+    var cur = new Date(lo.getFullYear(), lo.getMonth(), lo.getDate());
+    while (cur <= hi){
+      if (isBiz(cur)) count++;
+      cur.setDate(cur.getDate() + 1);
+    }
+    bizEl.textContent = count.toLocaleString("ja-JP") + "日";
+  }
+  [startEl, endEl].forEach(function(el){
+    el.addEventListener("input", calcPeriod); el.addEventListener("change", calcPeriod);
+  });
+  calcPeriod();
+
+  var baseEl = document.getElementById("da-base"),
+      daysEl = document.getElementById("da-days"),
+      modeEl = document.getElementById("da-mode"),
+      resEl  = document.getElementById("da-result");
+  function calcAdd(){
+    var b = parseDate(baseEl.value);
+    var n = parseInt(daysEl.value, 10);
+    if (!b || isNaN(n)){ resEl.textContent = "—"; return; }
+    var d = new Date(b.getFullYear(), b.getMonth(), b.getDate());
+    if (modeEl.value === "cal"){
+      d.setDate(d.getDate() + n);
+    } else {
+      var step = n >= 0 ? 1 : -1, remaining = Math.abs(n);
+      while (remaining > 0){
+        d.setDate(d.getDate() + step);
+        if (isBiz(d)) remaining--;
+      }
+    }
+    resEl.textContent = fmtDate(d);
+  }
+  [baseEl, daysEl, modeEl].forEach(function(el){
+    el.addEventListener("input", calcAdd); el.addEventListener("change", calcAdd);
+  });
+  calcAdd();
+})();
+</script>
+</body>
+</html>

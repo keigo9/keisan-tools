@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>消費税計算（税抜⇔税込変換）｜フリーランス計算ツール集</title>
+<meta name="description" content="消費税10%・8%の税抜き・税込み金額を相互変換します。端数処理（切り捨て・切り上げ・四捨五入）も選択可能。登録不要・無料、入力内容はブラウザの外に送信されません。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>消費税計算（税抜⇔税込）</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>消費税計算（税抜⇔税込変換）</h2>
+  <div class="row">
+    <div class="field">
+      <label for="vat-amount">金額（円）</label>
+      <input type="number" id="vat-amount" value="10000" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="vat-dir">変換の方向</label>
+      <select id="vat-dir">
+        <option value="exToIn" selected>税抜き → 税込み</option>
+        <option value="inToEx">税込み → 税抜き</option>
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="vat-rate">税率</label>
+      <select id="vat-rate">
+        <option value="0.10" selected>10%（標準税率）</option>
+        <option value="0.08">8%（軽減税率）</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="vat-round">端数処理</label>
+      <select id="vat-round">
+        <option value="floor" selected>切り捨て</option>
+        <option value="ceil">切り上げ</option>
+        <option value="round">四捨五入</option>
+      </select>
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>税抜き金額</dt><dd id="vat-ex">10,000円</dd>
+      <dt>消費税額</dt><dd id="vat-tax">1,000円</dd>
+      <dt>税込み金額</dt><dd class="big" id="vat-in">11,000円</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：金額を入力し、変換の方向と税率を選ぶだけです。見積もりや請求書で「税抜き価格から税込みを出したい」「表示価格から本体価格を割り出したい」という場面で使えます。端数処理は、税抜き→税込みの場合は消費税額に対して、税込み→税抜きの場合は税抜き金額に対して適用します。インボイス制度では、税率ごとに区分した合計額に対して1回だけ端数処理を行うのが原則です。事業者ごとに採用している処理方法が異なるため、取引先の請求書の表記に合わせて選んでください。</p>
+  <p class="note">※本ツールは簡易計算です。個別の取引の税務判断は税務署・税理士にご確認ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  var amount = document.getElementById("vat-amount"),
+      dir    = document.getElementById("vat-dir"),
+      rate   = document.getElementById("vat-rate"),
+      roundM = document.getElementById("vat-round"),
+      exEl   = document.getElementById("vat-ex"),
+      taxEl  = document.getElementById("vat-tax"),
+      inEl   = document.getElementById("vat-in");
+  function applyRound(x){
+    if (roundM.value === "ceil") return Math.ceil(x);
+    if (roundM.value === "round") return Math.round(x);
+    return Math.floor(x);
+  }
+  function calc(){
+    var v = Math.max(0, parseFloat(amount.value) || 0);
+    var r = parseFloat(rate.value);
+    var ex, tax, inc;
+    if (dir.value === "exToIn"){
+      ex = v;
+      tax = applyRound(ex * r);
+      inc = ex + tax;
+    } else {
+      inc = v;
+      ex = applyRound(inc / (1 + r));
+      tax = inc - ex;
+    }
+    exEl.textContent = yen(ex);
+    taxEl.textContent = yen(tax);
+    inEl.textContent = yen(inc);
+  }
+  [amount, dir, rate, roundM].forEach(function(el){
+    el.addEventListener("input", calc); el.addEventListener("change", calc);
+  });
+  calc();
+})();
+</script>
+</body>
+</html>

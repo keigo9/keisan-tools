@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パスワード生成（ランダム・強度表示つき）｜フリーランス計算ツール集</title>
+<meta name="description" content="暗号学的に安全な乱数でランダムパスワードを生成します。桁数と文字種を選べて、強度（エントロピー）の目安も表示。生成はブラウザ内のみで完結し、外部に送信されません。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input[type="number"]{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .field input[type="text"]{width:100%;padding:12px;font-size:1.15rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);font-family:ui-monospace,Menlo,Consolas,monospace;letter-spacing:.05em;}
+  .check{display:flex;align-items:center;gap:8px;margin:8px 0;font-size:.95rem;}
+  .check input{width:18px;height:18px;}
+  .btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:8px;font-size:1rem;cursor:pointer;margin:8px 8px 0 0;}
+  .btn.sub{background:#fff;color:var(--accent);border:1px solid var(--accent);}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>パスワード生成</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>パスワード生成（ランダム）</h2>
+  <div class="field">
+    <label for="pw-out">生成されたパスワード</label>
+    <input type="text" id="pw-out" readonly>
+  </div>
+  <div class="field">
+    <label for="pw-len">桁数（8〜64）</label>
+    <input type="number" id="pw-len" value="16" min="8" max="64" step="1" inputmode="numeric">
+  </div>
+  <div class="check"><input type="checkbox" id="pw-lower" checked><label for="pw-lower">英小文字（a-z）</label></div>
+  <div class="check"><input type="checkbox" id="pw-upper" checked><label for="pw-upper">英大文字（A-Z）</label></div>
+  <div class="check"><input type="checkbox" id="pw-digit" checked><label for="pw-digit">数字（0-9）</label></div>
+  <div class="check"><input type="checkbox" id="pw-symbol" checked><label for="pw-symbol">記号（!@#$%^&amp;* など）</label></div>
+  <div>
+    <button type="button" class="btn" id="pw-gen">新しいパスワードを生成</button>
+    <button type="button" class="btn sub" id="pw-copy">コピー</button>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>使用文字種</dt><dd id="pw-set">―</dd>
+      <dt>強度の目安（エントロピー）</dt><dd id="pw-bits">―</dd>
+      <dt>評価</dt><dd class="big" id="pw-label">―</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：桁数と使いたい文字種を選ぶと、安全なランダムパスワードを生成します。乱数にはブラウザ標準の暗号学的乱数（crypto.getRandomValues）を使い、偏りが出ない方式で文字を選んでいるため、誕生日や単語ベースの推測されやすい文字列にはなりません。強度の目安は「桁数 × 1文字あたりの情報量」で計算したエントロピーで、100ビットを超えれば総当たり攻撃に対して十分強い水準です。生成したパスワードはパスワードマネージャーに保存し、サービスごとに使い回さないことが大切です。本ツールは通信を行わず、生成結果が外部に送られることはありません。</p>
+  <p class="note">※記号の種類によっては、サービス側で使える記号が制限される場合があります。登録先のルールに合わせて文字種を調整してください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var SETS = {
+    lower: "abcdefghijklmnopqrstuvwxyz",
+    upper: "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
+    digit: "0123456789",
+    symbol: "!@#$%^&*()-_=+[]{};:,.<>?/"
+  };
+  var outEl = document.getElementById("pw-out"), lenEl = document.getElementById("pw-len");
+  function charset(){
+    var s = "";
+    if (document.getElementById("pw-lower").checked) s += SETS.lower;
+    if (document.getElementById("pw-upper").checked) s += SETS.upper;
+    if (document.getElementById("pw-digit").checked) s += SETS.digit;
+    if (document.getElementById("pw-symbol").checked) s += SETS.symbol;
+    return s;
+  }
+  function randomIndex(max){
+    var limit = Math.floor(4294967296 / max) * max;
+    var buf = new Uint32Array(1);
+    do { crypto.getRandomValues(buf); } while (buf[0] >= limit);
+    return buf[0] % max;
+  }
+  function generate(){
+    var set = charset();
+    var len = Math.min(64, Math.max(8, parseInt(lenEl.value, 10) || 16));
+    lenEl.value = len;
+    if (!set){
+      outEl.value = "";
+      document.getElementById("pw-set").textContent = "文字種が未選択です";
+      document.getElementById("pw-bits").textContent = "―";
+      document.getElementById("pw-label").textContent = "―";
+      return;
+    }
+    var pw = "";
+    for (var i = 0; i < len; i++) pw += set[randomIndex(set.length)];
+    outEl.value = pw;
+    var bits = len * Math.log2(set.length);
+    document.getElementById("pw-set").textContent = set.length + "文字";
+    document.getElementById("pw-bits").textContent = "約" + Math.round(bits) + "ビット";
+    document.getElementById("pw-label").textContent =
+      bits < 40 ? "弱い" : bits < 60 ? "普通" : bits < 100 ? "強い" : "非常に強い";
+  }
+  document.getElementById("pw-gen").addEventListener("click", generate);
+  ["pw-len","pw-lower","pw-upper","pw-digit","pw-symbol"].forEach(function(id){
+    var el = document.getElementById(id);
+    el.addEventListener("input", generate); el.addEventListener("change", generate);
+  });
+  document.getElementById("pw-copy").addEventListener("click", function(){
+    if (!outEl.value) return;
+    outEl.select();
+    if (navigator.clipboard && navigator.clipboard.writeText){ navigator.clipboard.writeText(outEl.value); }
+    else { document.execCommand("copy"); }
+    this.textContent = "コピーしました";
+    var btn = this;
+    setTimeout(function(){ btn.textContent = "コピー"; }, 1500);
+  });
+  generate();
+})();
+</script>
+</body>
+</html>

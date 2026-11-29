@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>原稿料・文字単価計算｜フリーランス計算ツール集</title>
+<meta name="description" content="文字単価×文字数、原稿用紙単価×枚数の両方式で原稿料を計算します。源泉徴収（10.21%）後の手取りも表示。ライター・編集者の見積もり確認に。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .check{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:.95rem;}
+  .check input{width:18px;height:18px;}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>原稿料・文字単価計算</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>方式A：文字単価で計算</h2>
+  <div class="row">
+    <div class="field">
+      <label for="fa-chars">文字数（字）</label>
+      <input type="number" id="fa-chars" value="20000" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="fa-rate">文字単価（円／字）</label>
+      <input type="number" id="fa-rate" value="1" min="0" step="0.1" inputmode="decimal">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>原稿料（税抜）</dt><dd id="fa-gross">20,000円</dd>
+      <dt>源泉徴収（10.21%）</dt><dd id="fa-tax">2,042円</dd>
+      <dt>手取り</dt><dd class="big" id="fa-net">17,958円</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：文字単価方式は、Webライティングで一般的な「1文字◯円」の契約を想定した計算です。文字数と文字単価を入れるだけで、原稿料の総額が出ます。下の方式Bは雑誌や書籍で使われる「原稿用紙1枚◯円」の方式で、400字詰め換算の枚数からも計算できます。どちらの方式も、源泉徴収のチェックを外すと徴収前の金額だけを表示します。原稿料は所得税法上の源泉徴収の対象になることが多いため、見積もりと実際の振込額の差を確認する用途にも使えます。</p>
+</section>
+
+<section class="tool">
+  <h2>方式B：原稿用紙単価で計算</h2>
+  <div class="row">
+    <div class="field">
+      <label for="fb-pages">枚数（400字詰め）</label>
+      <input type="number" id="fb-pages" value="40" min="0" step="0.5" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="fb-rate">1枚単価（円／枚）</label>
+      <input type="number" id="fb-rate" value="1500" min="0" step="10" inputmode="numeric">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field">
+      <label for="fb-chars">文字数から枚数を換算（任意）</label>
+      <input type="number" id="fb-chars" value="" min="0" step="1" inputmode="numeric" placeholder="例：16000 → 40枚">
+    </div>
+  </div>
+  <div class="check">
+    <input type="checkbox" id="fb-withhold" checked>
+    <label for="fb-withhold">源泉徴収（10.21%）を差し引く（方式A・B共通）</label>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>換算枚数（文字数÷400）</dt><dd id="fb-conv">―</dd>
+      <dt>原稿料（税抜）</dt><dd id="fb-gross">60,000円</dd>
+      <dt>源泉徴収（10.21%）</dt><dd id="fb-tax">6,126円</dd>
+      <dt>手取り</dt><dd class="big" id="fb-net">53,874円</dd>
+    </dl>
+  </div>
+  <p class="note">※源泉徴収は支払額が100万円以下の部分に10.21%を適用した簡易計算です。消費税の扱いは契約により異なるため、本ツールでは税抜きの原稿料そのものを対象にしています。最終的な金額は契約書と支払明細でご確認ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  var withholdEl = document.getElementById("fb-withhold");
+  function settle(gross, taxEl, netEl){
+    var w = withholdEl.checked;
+    var tax = w ? Math.floor(gross * 0.1021) : 0;
+    taxEl.textContent = w ? yen(tax) : "なし";
+    netEl.textContent = yen(gross - tax);
+  }
+  var aChars = document.getElementById("fa-chars"), aRate = document.getElementById("fa-rate");
+  var aGross = document.getElementById("fa-gross"), aTax = document.getElementById("fa-tax"), aNet = document.getElementById("fa-net");
+  function calcA(){
+    var gross = (parseFloat(aChars.value) || 0) * (parseFloat(aRate.value) || 0);
+    aGross.textContent = yen(gross);
+    settle(gross, aTax, aNet);
+  }
+  var bPages = document.getElementById("fb-pages"), bRate = document.getElementById("fb-rate"), bChars = document.getElementById("fb-chars");
+  var bGross = document.getElementById("fb-gross"), bTax = document.getElementById("fb-tax"), bNet = document.getElementById("fb-net"), bConv = document.getElementById("fb-conv");
+  function calcB(){
+    var pages = parseFloat(bPages.value) || 0;
+    var gross = pages * (parseFloat(bRate.value) || 0);
+    var chars = parseFloat(bChars.value) || 0;
+    bConv.textContent = chars > 0 ? (Math.ceil(chars / 400) + "枚（切り上げ）") : "―";
+    bGross.textContent = yen(gross);
+    settle(gross, bTax, bNet);
+  }
+  [aChars, aRate].forEach(function(el){ el.addEventListener("input", calcA); });
+  [bPages, bRate, bChars].forEach(function(el){ el.addEventListener("input", calcB); });
+  withholdEl.addEventListener("change", function(){ calcA(); calcB(); });
+  calcA(); calcB();
+})();
+</script>
+</body>
+</html>

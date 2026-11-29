@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>パーセント計算（割合・増減率）｜フリーランス計算ツール集</title>
+<meta name="description" content="「AのB%はいくつ」「AはBの何%」「AからBへの増減率」の3パターンをまとめて計算できます。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>パーセント計算</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>パターン1：AのB%はいくつ？</h2>
+  <div class="row">
+    <div class="field">
+      <label for="p1-a">A（全体の数）</label>
+      <input type="number" id="p1-a" value="5000" step="any" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="p1-b">B（%）</label>
+      <input type="number" id="p1-b" value="12" step="any" inputmode="decimal">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl><dt>答え</dt><dd class="big" id="p1-r">600</dd></dl>
+  </div>
+</section>
+
+<section class="tool">
+  <h2>パターン2：AはBの何%？</h2>
+  <div class="row">
+    <div class="field">
+      <label for="p2-a">A（部分の数）</label>
+      <input type="number" id="p2-a" value="80" step="any" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="p2-b">B（全体の数）</label>
+      <input type="number" id="p2-b" value="200" step="any" inputmode="decimal">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl><dt>答え</dt><dd class="big" id="p2-r">40%</dd></dl>
+  </div>
+</section>
+
+<section class="tool">
+  <h2>パターン3：AからBへの増減率は？</h2>
+  <div class="row">
+    <div class="field">
+      <label for="p3-a">A（元の数）</label>
+      <input type="number" id="p3-a" value="1200" step="any" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="p3-b">B（新しい数）</label>
+      <input type="number" id="p3-b" value="1500" step="any" inputmode="decimal">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl><dt>答え</dt><dd class="big" id="p3-r">+25%（増加）</dd></dl>
+  </div>
+  <p class="desc">使い方：知りたいパターンの欄に数値を入れるだけです。パーセント計算は「全体×割合」「部分÷全体×100」「（新しい数−元の数）÷元の数×100」の3つの型に集約されます。売上の前月比、達成率、構成比など、実務で出てくる割合のほとんどはこの3型のどれかです。迷ったら、まず「全体にあたる数はどれか」を決めるのがコツです。増減率は元の数を基準にするため、100→150は+50%ですが、150→100は−33.3%と非対称になる点に注意してください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  function num(id){ return parseFloat(document.getElementById(id).value) || 0; }
+  function fmt(x){
+    var r = Math.round(x * 100) / 100;
+    return r.toLocaleString("ja-JP", {maximumFractionDigits: 2});
+  }
+  function calc1(){
+    document.getElementById("p1-r").textContent = fmt(num("p1-a") * num("p1-b") / 100);
+  }
+  function calc2(){
+    var b = num("p2-b");
+    document.getElementById("p2-r").textContent =
+      b === 0 ? "—（全体が0のため計算できません）" : fmt(num("p2-a") / b * 100) + "%";
+  }
+  function calc3(){
+    var a = num("p3-a"), b = num("p3-b"), el = document.getElementById("p3-r");
+    if (a === 0){ el.textContent = "—（元の数が0のため計算できません）"; return; }
+    var r = (b - a) / a * 100;
+    var sign = r > 0 ? "+" : "";
+    var word = r > 0 ? "（増加）" : (r < 0 ? "（減少）" : "（変化なし）");
+    el.textContent = sign + fmt(r) + "%" + word;
+  }
+  ["p1-a","p1-b"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc1); });
+  ["p2-a","p2-b"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc2); });
+  ["p3-a","p3-b"].forEach(function(id){ document.getElementById(id).addEventListener("input", calc3); });
+  calc1(); calc2(); calc3();
+})();
+</script>
+</body>
+</html>

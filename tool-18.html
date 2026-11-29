@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ローン返済シミュレーション（元利均等）｜フリーランス計算ツール集</title>
+<meta name="description" content="借入額・金利・返済年数から、元利均等返済の毎月返済額・総返済額・利息総額を計算します。住宅ローンや事業資金の返済計画の目安に。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>ローン返済シミュレーション</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>ローン返済シミュレーション（元利均等）</h2>
+  <div class="row">
+    <div class="field">
+      <label for="ln-amount">借入額（円）</label>
+      <input type="number" id="ln-amount" value="3000000" min="0" step="10000" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="ln-rate">年利（%）</label>
+      <input type="number" id="ln-rate" value="1.0" min="0" step="0.01" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="ln-years">返済年数（年）</label>
+      <input type="number" id="ln-years" value="35" min="1" max="50" step="1" inputmode="numeric">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>毎月の返済額</dt><dd class="big" id="ln-monthly">―</dd>
+      <dt>返済回数</dt><dd id="ln-count">―</dd>
+      <dt>総返済額</dt><dd id="ln-total">―</dd>
+      <dt>利息総額</dt><dd id="ln-interest">―</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：借入額・年利・返済年数を入力すると、元利均等返済での毎月の返済額が分かります。元利均等は毎月の支払額が一定で家計管理がしやすい一方、返済初期は利息の割合が大きく元金が減りにくい方式です。金利や年数を少し変えて比較すると、たとえば「年数を35年から30年に短縮すると月額はいくら増え、利息はいくら減るか」といった検討がその場でできます。ボーナス返済や繰り上げ返済は含まない基本形の計算です。実際のローンには手数料・保証料・団信保険料などが別途かかる場合があるため、契約前の金融機関のシミュレーションとあわせてご確認ください。</p>
+  <p class="note">※月返済額は円未満を四捨五入し、総返済額は「月返済額×返済回数」で表示しています。実際の返済額は端数処理の方法により数百円程度ずれる場合があります。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  var amt = document.getElementById("ln-amount"), rate = document.getElementById("ln-rate"), years = document.getElementById("ln-years");
+  function calc(){
+    var P = Math.max(0, parseFloat(amt.value) || 0);
+    var annual = Math.max(0, parseFloat(rate.value) || 0);
+    var n = Math.max(0, Math.round((parseFloat(years.value) || 0) * 12));
+    var monthlyEl = document.getElementById("ln-monthly"), countEl = document.getElementById("ln-count"),
+        totalEl = document.getElementById("ln-total"), intEl = document.getElementById("ln-interest");
+    if (!P || !n){ monthlyEl.textContent = countEl.textContent = totalEl.textContent = intEl.textContent = "―"; return; }
+    var r = annual / 100 / 12;
+    var pmt;
+    if (r === 0){ pmt = P / n; }
+    else {
+      var f = Math.pow(1 + r, n);
+      pmt = P * r * f / (f - 1);
+    }
+    var monthly = Math.round(pmt);
+    var total = monthly * n;
+    monthlyEl.textContent = yen(monthly);
+    countEl.textContent = n + "回";
+    totalEl.textContent = yen(total);
+    intEl.textContent = yen(total - P);
+  }
+  [amt, rate, years].forEach(function(el){ el.addEventListener("input", calc); el.addEventListener("change", calc); });
+  calc();
+})();
+</script>
+</body>
+</html>

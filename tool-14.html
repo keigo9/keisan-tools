@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>年齢計算（満年齢・数え年）｜フリーランス計算ツール集</title>
+<meta name="description" content="生年月日から満年齢・数え年・次の誕生日までの日数・生まれてからの総日数を計算します。基準日も変更可能。登録不要・無料、入力内容はブラウザの外に送信されません。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>年齢計算</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>年齢計算（満年齢・数え年）</h2>
+  <div class="row">
+    <div class="field">
+      <label for="age-birth">生年月日</label>
+      <input type="date" id="age-birth" value="1990-04-01">
+    </div>
+    <div class="field">
+      <label for="age-base">基準日</label>
+      <input type="date" id="age-base">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>満年齢</dt><dd class="big" id="age-full">―</dd>
+      <dt>数え年</dt><dd id="age-kazoe">―</dd>
+      <dt>生まれてからの日数</dt><dd id="age-days">―</dd>
+      <dt>次の誕生日</dt><dd id="age-next">―</dd>
+      <dt>次の誕生日まで</dt><dd id="age-until">―</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：生年月日を入れるだけで、今日時点の満年齢が分かります。基準日を変えれば「来年の4月1日時点で何歳か」のような将来・過去時点の年齢も確認できます。満年齢は誕生日を迎えるたびに1歳増える数え方で、公的な書類や履歴書ではこちらを使います。数え年は生まれた年を1歳とし、正月ごとに1歳増える昔ながらの数え方で、厄年や長寿のお祝いの確認に使われます。次の誕生日までの日数も表示するので、記念日の計画にもどうぞ。2月29日生まれの方は、うるう年以外は3月1日を誕生日として扱います。</p>
+  <p class="note">※年齢の法的扱い（年齢計算ニ関スル法律では誕生日の前日に加齢）など、厳密な判断が必要な場面では専門家にご確認ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var birthEl = document.getElementById("age-birth"), baseEl = document.getElementById("age-base");
+  function parse(v){
+    if (!v) return null;
+    var p = v.split("-");
+    return new Date(Number(p[0]), Number(p[1]) - 1, Number(p[2]));
+  }
+  function birthdayIn(birth, year){
+    var m = birth.getMonth(), d = birth.getDate();
+    if (m === 1 && d === 29){
+      var leap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+      if (!leap) return new Date(year, 2, 1);
+    }
+    return new Date(year, m, d);
+  }
+  function calc(){
+    var b = parse(birthEl.value), base = parse(baseEl.value);
+    var full = document.getElementById("age-full"), kazoe = document.getElementById("age-kazoe"),
+        days = document.getElementById("age-days"), next = document.getElementById("age-next"),
+        until = document.getElementById("age-until");
+    if (!b || !base || base < b){
+      full.textContent = kazoe.textContent = days.textContent = next.textContent = until.textContent = "―";
+      return;
+    }
+    var age = base.getFullYear() - b.getFullYear();
+    if (base < birthdayIn(b, base.getFullYear())) age--;
+    full.textContent = age + "歳";
+    kazoe.textContent = (base.getFullYear() - b.getFullYear() + 1) + "歳";
+    var totalDays = Math.round((base - b) / 86400000);
+    days.textContent = totalDays.toLocaleString("ja-JP") + "日";
+    var nb = birthdayIn(b, base.getFullYear());
+    if (nb <= base) nb = birthdayIn(b, base.getFullYear() + 1);
+    next.textContent = nb.getFullYear() + "年" + (nb.getMonth() + 1) + "月" + nb.getDate() + "日";
+    until.textContent = Math.round((nb - base) / 86400000) + "日";
+  }
+  var t = new Date();
+  baseEl.value = t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0");
+  [birthEl, baseEl].forEach(function(el){ el.addEventListener("input", calc); el.addEventListener("change", calc); });
+  calc();
+})();
+</script>
+</body>
+</html>

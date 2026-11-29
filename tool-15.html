@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>和暦⇔西暦変換（令和・平成・昭和・大正・明治）｜フリーランス計算ツール集</title>
+<meta name="description" content="西暦の日付から和暦（元号）への変換と、和暦から西暦への変換ができます。元号の改元日まで正確に対応した変換表つき。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  table.conv{width:100%;border-collapse:collapse;margin-top:12px;font-size:.92rem;}
+  table.conv th,table.conv td{border:1px solid var(--line);padding:6px 10px;text-align:left;}
+  table.conv th{background:#eef1f6;}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>和暦⇔西暦変換</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>西暦 → 和暦</h2>
+  <div class="field">
+    <label for="wa-date">西暦の日付</label>
+    <input type="date" id="wa-date" value="2019-05-01">
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>和暦</dt><dd class="big" id="wa-out">令和1年5月1日</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：西暦の日付を選ぶと、その日が属する元号と和暦年を即座に表示します。年の途中での改元（例：1989年は1月7日まで昭和64年、1月8日から平成元年）にも、改元日を基準に正確に対応しています。逆に「令和◯年は何年か」を知りたい場合は下の変換を使ってください。履歴書や公的書類の記入、古い文書の日付確認などにどうぞ。対応する元号は明治・大正・昭和・平成・令和の5つです。</p>
+</section>
+
+<section class="tool">
+  <h2>和暦 → 西暦</h2>
+  <div class="row">
+    <div class="field">
+      <label for="wa-era">元号</label>
+      <select id="wa-era">
+        <option value="reiwa" selected>令和</option>
+        <option value="heisei">平成</option>
+        <option value="showa">昭和</option>
+        <option value="taisho">大正</option>
+        <option value="meiji">明治</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="wa-year">和暦の年（元年は1）</label>
+      <input type="number" id="wa-year" value="7" min="1" step="1" inputmode="numeric">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>西暦</dt><dd class="big" id="wa-out2">2025年</dd>
+    </dl>
+  </div>
+  <table class="conv">
+    <thead><tr><th>元号</th><th>元年（西暦）</th><th>期間</th></tr></thead>
+    <tbody>
+      <tr><td>令和</td><td>2019年</td><td>2019年5月1日〜</td></tr>
+      <tr><td>平成</td><td>1989年</td><td>1989年1月8日〜2019年4月30日</td></tr>
+      <tr><td>昭和</td><td>1926年</td><td>1926年12月25日〜1989年1月7日</td></tr>
+      <tr><td>大正</td><td>1912年</td><td>1912年7月30日〜1926年12月24日</td></tr>
+      <tr><td>明治</td><td>1868年</td><td>1868年1月25日〜1912年7月29日</td></tr>
+    </tbody>
+  </table>
+  <p class="note">※明治の開始日は新暦換算の1868年1月25日としています（旧暦では慶応4年1月1日）。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var ERAS = [
+    { key:"reiwa",  name:"令和", start:[2019,5,1],  startYear:2019 },
+    { key:"heisei", name:"平成", start:[1989,1,8],  startYear:1989 },
+    { key:"showa",  name:"昭和", start:[1926,12,25], startYear:1926 },
+    { key:"taisho", name:"大正", start:[1912,7,30], startYear:1912 },
+    { key:"meiji",  name:"明治", start:[1868,1,25], startYear:1868 }
+  ];
+  var dateEl = document.getElementById("wa-date"), out = document.getElementById("wa-out");
+  function toWareki(){
+    var v = dateEl.value;
+    if (!v){ out.textContent = "―"; return; }
+    var p = v.split("-"), y = Number(p[0]), m = Number(p[1]), d = Number(p[2]);
+    var t = y * 10000 + m * 100 + d;
+    for (var i = 0; i < ERAS.length; i++){
+      var s = ERAS[i].start;
+      if (t >= s[0] * 10000 + s[1] * 100 + s[2]){
+        var ey = y - ERAS[i].startYear + 1;
+        out.textContent = ERAS[i].name + (ey === 1 ? "元" : ey) + "年" + m + "月" + d + "日";
+        return;
+      }
+    }
+    out.textContent = "明治より前のため変換できません";
+  }
+  var eraEl = document.getElementById("wa-era"), yearEl = document.getElementById("wa-year"), out2 = document.getElementById("wa-out2");
+  function toSeireki(){
+    var era = null;
+    ERAS.forEach(function(e){ if (e.key === eraEl.value) era = e; });
+    var n = parseInt(yearEl.value, 10);
+    if (!era || !n || n < 1){ out2.textContent = "―"; return; }
+    out2.textContent = (era.startYear + n - 1) + "年";
+  }
+  dateEl.addEventListener("input", toWareki); dateEl.addEventListener("change", toWareki);
+  [eraEl, yearEl].forEach(function(el){ el.addEventListener("input", toSeireki); el.addEventListener("change", toSeireki); });
+  toWareki(); toSeireki();
+})();
+</script>
+</body>
+</html>

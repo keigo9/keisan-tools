@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>時給換算・単価シミュレータ｜フリーランス計算ツール集</title>
+<meta name="description" content="案件金額と想定作業時間から時給換算を計算し、目標時給から必要単価と上限作業時間を逆算します。登録不要・無料、入力内容はブラウザの外に送信されません。">
+<style>
+  :root{
+    --bg:#f6f7f9; --card:#ffffff; --ink:#1c2430; --muted:#5b6572;
+    --accent:#2563eb; --accent-ink:#ffffff; --line:#dde2ea; --result:#eef4ff;
+  }
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select,.field textarea{
+    width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
+  }
+  .field textarea{min-height:150px;resize:vertical;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){
+    header h1{font-size:1.2rem;}
+    section.tool{padding:18px 14px;}
+    .result dl{grid-template-columns:1fr;}
+    .result dd{text-align:left;}
+  }
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>時給換算・単価シミュレータ</h1>
+</header>
+<main>
+<section class="tool" id="hourly">
+  <h2>時給換算・単価シミュレータ</h2>
+  <div class="row">
+    <div class="field">
+      <label for="hr-price">案件金額（円）</label>
+      <input type="number" id="hr-price" value="150000" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="hr-hours">想定作業時間（時間）</label>
+      <input type="number" id="hr-hours" value="30" min="0" step="0.5" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="hr-target">目標時給（円）</label>
+      <input type="number" id="hr-target" value="4000" min="0" step="100" inputmode="numeric">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>この案件の時給換算</dt><dd class="big" id="hr-rate">5,000円／時</dd>
+      <dt>目標時給で受ける場合の必要単価</dt><dd id="hr-needed">120,000円</dd>
+      <dt>目標時給でこの金額を受ける場合の上限作業時間</dt><dd id="hr-maxhours">37.5時間</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：案件金額と想定作業時間を入れると、その仕事が時給いくらに相当するか分かります。見積もりを出す前のチェックに使ってください。同時に、自分の目標時給を入力すると「この作業時間なら最低いくらで受けるべきか」という必要単価と、「この金額なら何時間以内に終わらせれば目標時給を守れるか」という上限時間が逆算できます。作業時間には制作そのものだけでなく、打ち合わせ、修正対応、請求などの周辺作業も含めて見積もるのがコツです。想定より毎回2割長引く人は、時間を1.2倍して入力すると現実に近づきます。</p>
+  <p class="note">※金額は税抜き・源泉徴収前で統一して入力すると比較しやすくなります。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。税務・契約の最終判断は専門家にご確認ください。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  var hrPrice  = document.getElementById("hr-price"),
+      hrHours  = document.getElementById("hr-hours"),
+      hrTarget = document.getElementById("hr-target"),
+      hrRate   = document.getElementById("hr-rate"),
+      hrNeeded = document.getElementById("hr-needed"),
+      hrMax    = document.getElementById("hr-maxhours");
+  function fmtHours(h){ return (Math.round(h * 10) / 10).toLocaleString("ja-JP") + "時間"; }
+  function calcHourly(){
+    var price  = Math.max(0, parseFloat(hrPrice.value) || 0);
+    var hours  = Math.max(0, parseFloat(hrHours.value) || 0);
+    var target = Math.max(0, parseFloat(hrTarget.value) || 0);
+    hrRate.textContent   = hours > 0 ? yen(price / hours) + "／時" : "—";
+    hrNeeded.textContent = (target > 0 && hours > 0) ? yen(target * hours) : "—";
+    hrMax.textContent    = target > 0 ? fmtHours(price / target) : "—";
+  }
+  [hrPrice, hrHours, hrTarget].forEach(function(el){ el.addEventListener("input", calcHourly); });
+  calcHourly();
+})();
+</script>
+</body>
+</html>

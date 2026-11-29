@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>割引計算（%オフ・割引）｜フリーランス計算ツール集</title>
+<meta name="description" content="元価格と割引率から割引額と割引後価格を計算します。クーポンの重ねがけ（追加割引）や「◯割引」表記への換算にも対応。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>割引計算（%オフ・割引）</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>割引計算（%オフ・割引）</h2>
+  <div class="row">
+    <div class="field">
+      <label for="dc-price">元価格（円）</label>
+      <input type="number" id="dc-price" value="10000" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="dc-rate">割引率（%オフ）</label>
+      <input type="number" id="dc-rate" value="20" min="0" max="100" step="1" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="dc-rate2">追加の割引率（%オフ・任意）</label>
+      <input type="number" id="dc-rate2" value="0" min="0" max="100" step="1" inputmode="decimal">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>1回目の割引額</dt><dd id="dc-cut1">2,000円</dd>
+      <dt>1回目の割引後価格</dt><dd id="dc-after1">8,000円</dd>
+      <dt>最終価格（追加割引を適用）</dt><dd class="big" id="dc-final">8,000円</dd>
+      <dt>合計の割引額・実質割引率</dt><dd id="dc-total">2,000円（20%オフ）</dd>
+      <dt>「◯割引」表記だと</dt><dd id="dc-wari">2割引</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：元価格と割引率を入れるだけです。「30%オフ＋さらに10%オフ」のようなクーポンの重ねがけは、割引率同士を足すのではなく、割引後の価格に次の割引を順番に適用するのが一般的です。たとえば1万円に30%オフ→7,000円、さらに10%オフ→6,300円となり、合計は40%オフではなく37%オフになります。このツールでは追加の割引率欄に2回目を入力すると、その順次適用の結果と実質の割引率を表示します。「◯割引」は10%オフ＝1割引の表記で、セール表示の読み替えにも使えます。</p>
+  <p class="note">※店舗やサービスによって重ねがけの可否・適用順は異なります。実際の支払額は各店舗の条件をご確認ください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  var yen = function(n){ return Math.round(n).toLocaleString("ja-JP") + "円"; };
+  var price = document.getElementById("dc-price"),
+      rate  = document.getElementById("dc-rate"),
+      rate2 = document.getElementById("dc-rate2"),
+      cut1  = document.getElementById("dc-cut1"),
+      after1= document.getElementById("dc-after1"),
+      fin   = document.getElementById("dc-final"),
+      total = document.getElementById("dc-total"),
+      wari  = document.getElementById("dc-wari");
+  function clampRate(x){ return Math.min(100, Math.max(0, x)); }
+  function calc(){
+    var p  = Math.max(0, parseFloat(price.value) || 0);
+    var r1 = clampRate(parseFloat(rate.value) || 0);
+    var r2 = clampRate(parseFloat(rate2.value) || 0);
+    var c1 = Math.round(p * r1 / 100);
+    var a1 = p - c1;
+    var finalPrice = Math.round(a1 * (1 - r2 / 100));
+    var totalCut = p - finalPrice;
+    var eff = p > 0 ? (totalCut / p * 100) : 0;
+    cut1.textContent = yen(c1);
+    after1.textContent = yen(a1);
+    fin.textContent = yen(finalPrice);
+    total.textContent = yen(totalCut) + "（" + (Math.round(eff * 10) / 10).toLocaleString("ja-JP") + "%オフ）";
+    var w = Math.round(eff) / 10;
+    wari.textContent = (eff === 0) ? "割引なし" :
+      ((Math.round(w * 10) / 10).toLocaleString("ja-JP") + "割引");
+  }
+  [price, rate, rate2].forEach(function(el){ el.addEventListener("input", calc); });
+  calc();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ピクセル⇔印刷サイズ換算（dpi計算）｜フリーランス計算ツール集</title>
+<meta name="description" content="画像のピクセル数とdpiから印刷サイズ（mm）を計算し、希望の印刷サイズから必要なピクセル数を逆算します。入稿データの確認に。登録不要・無料です。">
+<style>
+  :root{--bg:#f6f7f9;--card:#ffffff;--ink:#1c2430;--muted:#5b6572;--accent:#2563eb;--line:#dde2ea;--result:#eef4ff;}
+  *{box-sizing:border-box;}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;background:var(--bg);color:var(--ink);line-height:1.7;}
+  header{background:var(--card);border-bottom:1px solid var(--line);padding:20px 16px 16px;text-align:center;}
+  header .back{display:inline-block;color:var(--accent);text-decoration:none;font-size:.9rem;margin-bottom:6px;}
+  header h1{font-size:1.4rem;margin:0;}
+  main{max-width:860px;margin:0 auto;padding:20px 16px 48px;}
+  section.tool{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px 20px;margin-bottom:24px;}
+  section.tool h2{font-size:1.25rem;margin:0 0 6px;border-left:5px solid var(--accent);padding-left:10px;}
+  .field{margin:12px 0;}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px;}
+  .field input,.field select{width:100%;padding:10px 12px;font-size:1rem;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);}
+  .row{display:flex;gap:12px;flex-wrap:wrap;}
+  .row .field{flex:1 1 200px;}
+  .result{background:var(--result);border-radius:8px;padding:14px 16px;margin-top:14px;}
+  .result dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:4px 16px;}
+  .result dt{color:var(--muted);font-size:.92rem;}
+  .result dd{margin:0;font-weight:700;text-align:right;font-variant-numeric:tabular-nums;}
+  .result dd.big{font-size:1.25rem;color:var(--accent);}
+  .desc{color:var(--muted);font-size:.92rem;margin-top:16px;}
+  .note{font-size:.82rem;color:var(--muted);}
+  footer{text-align:center;color:var(--muted);font-size:.85rem;padding:0 16px 32px;}
+  @media (max-width:560px){header h1{font-size:1.2rem;}section.tool{padding:18px 14px;}.result dl{grid-template-columns:1fr;}.result dd{text-align:left;}}
+</style>
+</head>
+<body>
+<header>
+  <a class="back" href="index.html">← ツール一覧に戻る</a>
+  <h1>ピクセル⇔印刷サイズ換算</h1>
+</header>
+<main>
+<section class="tool">
+  <h2>ピクセル数から印刷サイズを知る</h2>
+  <div class="row">
+    <div class="field">
+      <label for="px-w">横（px）</label>
+      <input type="number" id="px-w" value="2480" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="px-h">縦（px）</label>
+      <input type="number" id="px-h" value="3508" min="0" step="1" inputmode="numeric">
+    </div>
+    <div class="field">
+      <label for="px-dpi">解像度（dpi）</label>
+      <input type="number" id="px-dpi" value="300" min="1" step="1" inputmode="numeric">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>印刷サイズ（横 × 縦）</dt><dd class="big" id="px-size">210 × 297 mm</dd>
+      <dt>センチ換算</dt><dd id="px-size-cm">21 × 29.7 cm</dd>
+    </dl>
+  </div>
+</section>
+
+<section class="tool">
+  <h2>印刷サイズから必要なピクセル数を知る</h2>
+  <div class="row">
+    <div class="field">
+      <label for="mm-w">横（mm）</label>
+      <input type="number" id="mm-w" value="210" min="0" step="any" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="mm-h">縦（mm）</label>
+      <input type="number" id="mm-h" value="297" min="0" step="any" inputmode="decimal">
+    </div>
+    <div class="field">
+      <label for="mm-dpi">解像度（dpi）</label>
+      <input type="number" id="mm-dpi" value="300" min="1" step="1" inputmode="numeric">
+    </div>
+  </div>
+  <div class="result" aria-live="polite">
+    <dl>
+      <dt>必要な画像サイズ（横 × 縦）</dt><dd class="big" id="mm-px">2,480 × 3,508 px</dd>
+    </dl>
+  </div>
+  <p class="desc">使い方：画像のピクセル数と解像度（dpi）を入れると、その画像がどの大きさで印刷できるかが分かります。計算は「px ÷ dpi × 25.4（mm）」です。印刷の目安は、カラー印刷で300〜350dpi、大きなポスターなど離れて見るものは150〜200dpi、Web表示は72〜96dpi相当とされます。たとえばA4判（210×297mm）を300dpiで印刷するには2,480×3,508pxが必要です。同人誌やチラシの入稿前に、作成中の画像データが希望サイズに対して足りているかの確認に使ってください。</p>
+  <p class="note">※塗り足し（裁ち落とし）分は含みません。入稿時は印刷所の指定に合わせて両側に3mm程度の塗り足しを加えてください。</p>
+</section>
+</main>
+<footer>
+  <p>フリーランス計算ツール集 — 本ツールの計算結果は目安です。</p>
+</footer>
+<script>
+(function(){
+  "use strict";
+  function num(id){ return Math.max(0, parseFloat(document.getElementById(id).value) || 0); }
+  function fmt1(x){ return (Math.round(x * 10) / 10).toLocaleString("ja-JP", {maximumFractionDigits: 1}); }
+
+  var sizeEl = document.getElementById("px-size"),
+      cmEl   = document.getElementById("px-size-cm");
+  function calcPx(){
+    var w = num("px-w"), h = num("px-h"), dpi = Math.max(1, num("px-dpi") || 1);
+    var wmm = w / dpi * 25.4, hmm = h / dpi * 25.4;
+    sizeEl.textContent = fmt1(wmm) + " × " + fmt1(hmm) + " mm";
+    cmEl.textContent = fmt1(wmm / 10) + " × " + fmt1(hmm / 10) + " cm";
+  }
+  ["px-w","px-h","px-dpi"].forEach(function(id){ document.getElementById(id).addEventListener("input", calcPx); });
+  calcPx();
+
+  var mmPxEl = document.getElementById("mm-px");
+  function calcMm(){
+    var w = num("mm-w"), h = num("mm-h"), dpi = Math.max(1, num("mm-dpi") || 1);
+    var wpx = Math.round(w / 25.4 * dpi), hpx = Math.round(h / 25.4 * dpi);
+    mmPxEl.textContent = wpx.toLocaleString("ja-JP") + " × " + hpx.toLocaleString("ja-JP") + " px";
+  }
+  ["mm-w","mm-h","mm-dpi"].forEach(function(id){ document.getElementById(id).addEventListener("input", calcMm); });
+  calcMm();
+})();
+</script>
+</body>
+</html>
